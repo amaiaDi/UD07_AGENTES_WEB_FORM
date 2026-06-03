@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Administración de Libros{% endblock %}
+
+{% block content %}
+<h1>Administración de Libros</h1>
+
+<div style="margin-bottom: 2rem;">
+    <a href="{{ url_for('main.add_book') }}" style="padding: 0.7rem 1rem; background: #28a745; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">+ Agregar nuevo libro</a>
+</div>
+
+{% if books %}
+    <table style="width: 100%; border-collapse: collapse; background: white;">
+        <thead>
+            <tr style="background: #333; color: white;">
+                <th style="padding: 1rem; text-align: left;">Título</th>
+                <th style="padding: 1rem; text-align: left;">Autor</th>
+                <th style="padding: 1rem; text-align: left;">ISBN</th>
+                <th style="padding: 1rem; text-align: center;">Disponibles/Total</th>
+                <th style="padding: 1rem; text-align: center;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 1rem;">{{ book.title }}</td>
+                    <td style="padding: 1rem;">{{ book.author }}</td>
+                    <td style="padding: 1rem;">{{ book.isbn }}</td>
+                    <td style="padding: 1rem; text-align: center;">{{ book.copies_available }}/{{ book.copies_total }}</td>
+                    <td style="padding: 1rem; text-align: center;">
+                        <a href="{{ url_for('main.edit_book', book_id=book.id) }}" style="padding: 0.4rem 0.8rem; background: #007bff; color: white; text-decoration: none; border-radius: 3px; display: inline-block; margin-right: 0.5rem;">Editar</a>
+                        <form method="POST" action="{{ url_for('main.delete_book', book_id=book.id) }}" style="display: inline;">
+                            <button type="submit" onclick="return confirm('¿Estás seguro?')" style="padding: 0.4rem 0.8rem; background: #dc3545; color: white; border: none; border-radius: 3px; cursor: pointer;">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p style="background: white; padding: 1.5rem; border-radius: 5px;">No hay libros en la base de datos. <a href="{{ url_for('main.add_book') }}">Agrega el primero</a></p>
+{% endif %}
+{% endblock %}

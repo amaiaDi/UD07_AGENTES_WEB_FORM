@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Reservas{% endblock %}
+
+{% block content %}
+<h1>Mis Reservas</h1>
+
+{% if reservations %}
+    <div style="margin-top: 2rem;">
+        {% for reservation in reservations %}
+            <div style="background: white; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 5px; border-left: 5px solid {% if reservation.status == 'confirmed' %}#28a745{% elif reservation.status == 'pending' %}#ffc107{% else %}#dc3545{% endif %};">
+                
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3 style="margin-top: 0;">Reserva #{{ reservation.id }}</h3>
+                        <p><strong>Fecha:</strong> {{ reservation.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Estado:</strong> 
+                            <span style="padding: 0.3rem 0.8rem; border-radius: 3px; background: {% if reservation.status == 'confirmed' %}#d4edda{% elif reservation.status == 'pending' %}#fff3cd{% else %}#f8d7da{% endif %}; color: {% if reservation.status == 'confirmed' %}#155724{% elif reservation.status == 'pending' %}#856404{% else %}#721c24{% endif %};">
+                                {% if reservation.status == 'pending' %}Pendiente{% elif reservation.status == 'confirmed' %}Confirmada{% else %}Cancelada{% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                    <h4>Libros:</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        {% for item in reservation.items %}
+                            <li style="padding: 0.8rem; margin-bottom: 0.5rem; background: #f9f9f9; border-left: 3px solid #007bff; border-radius: 3px;">
+                                <strong>{{ item.book.title }}</strong> 
+                                <span style="color: #666;">x{{ item.quantity }}</span>
+                                <br>
+                                <small style="color: #999;">{{ item.book.author }}</small>
+                                <br>
+                                <small><strong>ISBN:</strong> {{ item.isbn_provided or item.book.isbn }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                
+                {% if reservation.notes %}
+                    <div style="margin-top: 1rem; padding: 0.8rem; background: #f0f0f0; border-radius: 3px;">
+                        <strong>Notas:</strong> {{ reservation.notes }}
+                    </div>
+                {% endif %}
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                    <p style="margin: 0.5rem 0;"><strong>Teléfono:</strong> {{ reservation.user.phone }}</p>
+                    <p style="margin: 0.5rem 0;"><strong>Dirección:</strong> {{ reservation.user.address }}, {{ reservation.user.city }}</p>
+                    {% if reservation.user.entity %}
+                        <p style="margin: 0.5rem 0;"><strong>Entidad:</strong> {{ reservation.user.entity.name }}</p>
+                        <p style="margin: 0.5rem 0;"><strong>Contacto Entidad:</strong> {{ reservation.user.entity.phone }} - {{ reservation.user.entity.email }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="background: white; padding: 2rem; border-radius: 5px; text-align: center;">
+        <p style="font-size: 1.2rem; margin-bottom: 1rem;">No tienes reservas aún</p>
+        <a href="{{ url_for('main.books') }}" style="padding: 0.7rem 1rem; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">
+            Ir al Catálogo
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar nuevo libro{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: white; padding: 2rem; border-radius: 5px;">
+    <h1>Agregar nuevo libro</h1>
+    
+    <form method="POST">
+        <div style="margin: 1.5rem 0;">
+            <label for="title" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Título: <span style="color: red;">*</span></label>
+            <input type="text" id="title" name="title" required style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+        
+        <div style="margin: 1.5rem 0;">
+            <label for="author" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Autor: <span style="color: red;">*</span></label>
+            <input type="text" id="author" name="author" required style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+        
+        <div style="margin: 1.5rem 0;">
+            <label for="isbn" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">ISBN: <span style="color: red;">*</span></label>
+            <input type="text" id="isbn" name="isbn" required maxlength="13" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+        
+        <div style="margin: 1.5rem 0;">
+            <label for="description" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Descripción:</label>
+            <textarea id="description" name="description" rows="5" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;"></textarea>
+        </div>
+        
+        <div style="margin: 1.5rem 0;">
+            <label for="copies_total" style="display: block; font-weight: bold; margin-bottom: 0.5rem;">Cantidad de copias:</label>
+            <input type="number" id="copies_total" name="copies_total" value="1" min="1" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+        
+        <div style="margin: 2rem 0;">
+            <button type="submit" style="padding: 0.8rem 2rem; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Guardar libro</button>
+            <a href="{{ url_for('main.admin_books') }}" style="padding: 0.8rem 2rem; background: #6c757d; color: white; text-decoration: none; border-radius: 5px; display: inline-block; margin-left: 0.5rem;">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

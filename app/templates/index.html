@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Biblioteca Digital{% endblock %}
+
+{% block content %}
+<h1>Bienvenido a la Biblioteca Digital</h1>
+<p>Sistema de gestión de préstamos de libros</p>
+
+{% if not current_user.is_authenticated %}
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('auth.login') }}" style="padding: 0.5rem 1rem; background: #333; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Iniciar sesión</a>
+        <a href="{{ url_for('auth.register') }}" style="padding: 0.5rem 1rem; background: #666; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Registrarse</a>
+    </div>
+{% else %}
+    <p>¡Hola {{ current_user.full_name }}! Accede a tu <a href="{{ url_for('main.dashboard') }}">dashboard</a> o explora nuestra <a href="{{ url_for('main.books') }}">colección de libros</a>.</p>
+{% endif %}
+{% endblock %}

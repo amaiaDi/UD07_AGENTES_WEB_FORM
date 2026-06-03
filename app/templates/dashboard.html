@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard - {{ current_user.full_name }}</h1>
+
+<div style="background: white; padding: 1.5rem; border-radius: 5px; margin-top: 1rem;">
+    <h2>Mi perfil</h2>
+    <p><strong>Usuario:</strong> {{ current_user.username }}</p>
+    <p><strong>Correo:</strong> {{ current_user.email }}</p>
+    <p><strong>Nombre:</strong> {{ current_user.full_name }}</p>
+    {% if current_user.is_admin %}
+        <p><strong style="color: #d9534f;">Administrador</strong></p>
+    {% endif %}
+</div>
+
+<div style="background: white; padding: 1.5rem; border-radius: 5px; margin-top: 1rem;">
+    <h2>Acciones</h2>
+    <ul style="list-style: none;">
+        <li><a href="{{ url_for('main.books') }}">Ver catálogo de libros</a></li>
+        <li><a href="{{ url_for('main.my_reservations') }}">Mis reservas</a></li>
+        {% if current_user.is_admin %}
+            <li><a href="{{ url_for('main.admin_books') }}" style="color: #d9534f; font-weight: bold;">Administración de libros</a></li>
+            <li><a href="{{ url_for('main.admin_reservations') }}" style="color: #d9534f; font-weight: bold;">Administración de reservas</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('auth.logout') }}">Cerrar sesión</a></li>
+    </ul>
+</div>
+{% endblock %}

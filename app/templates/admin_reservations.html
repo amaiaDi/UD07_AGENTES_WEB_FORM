@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Administración de Reservas{% endblock %}
+
+{% block content %}
+<h1>Administración de Reservas</h1>
+
+{% if reservations %}
+    <div style="margin-top: 2rem;">
+        {% for reservation in reservations %}
+            <div style="background: white; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 5px; border-left: 5px solid {% if reservation.status == 'confirmed' %}#28a745{% elif reservation.status == 'pending' %}#ffc107{% else %}#dc3545{% endif %};">
+                
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div style="flex-grow: 1;">
+                        <h3 style="margin-top: 0;">Reserva #{{ reservation.id }} - {{ reservation.user.full_name }}</h3>
+                        <p><strong>Usuario:</strong> {{ reservation.user.username }} ({{ reservation.user.email }})</p>
+                        <p><strong>Fecha:</strong> {{ reservation.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Estado:</strong> 
+                            <span style="padding: 0.3rem 0.8rem; border-radius: 3px; background: {% if reservation.status == 'confirmed' %}#d4edda{% elif reservation.status == 'pending' %}#fff3cd{% else %}#f8d7da{% endif %}; color: {% if reservation.status == 'confirmed' %}#155724{% elif reservation.status == 'pending' %}#856404{% else %}#721c24{% endif %};">
+                                {% if reservation.status == 'pending' %}Pendiente{% elif reservation.status == 'confirmed' %}Confirmada{% else %}Cancelada{% endif %}
+                            </span>
+                        </p>
+                    </div>
+                    
+                    {% if reservation.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('main.confirm_reservation', reservation_id=reservation.id) }}" style="margin-left: 1rem;">
+                            <button type="submit" style="padding: 0.7rem 1rem; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                                ✓ Confirmar
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+                
+                <div style="margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <!-- Información del usuario -->
+                    <div style="padding: 1rem; background: #f9f9f9; border-radius: 3px;">
+                        <h4 style="margin-top: 0;">Datos del Usuario</h4>
+                        <p style="margin: 0.3rem 0;"><strong>Nombre:</strong> {{ reservation.user.full_name }}</p>
+                        <p style="margin: 0.3rem 0;"><strong>Teléfono:</strong> {{ reservation.user.phone }}</p>
+                        <p style="margin: 0.3rem 0;"><strong>Dirección:</strong> {{ reservation.user.address }}, {{ reservation.user.city }}</p>
+                        <p style="margin: 0.3rem 0;"><strong>Código Postal:</strong> {{ reservation.user.postal_code or 'N/A' }}</p>
+                    </div>
+                    
+                    <!-- Información de la entidad -->
+                    {% if reservation.user.entity %}
+                        <div style="padding: 1rem; background: #f0f8ff; border-radius: 3px;">
+                            <h4 style="margin-top: 0;">Datos de la Entidad</h4>
+                            <p style="margin: 0.3rem 0;"><strong>Nombre:</strong> {{ reservation.user.entity.name }}</p>
+                            <p style="margin: 0.3rem 0;"><strong>Tipo:</strong> {{ reservation.user.entity.entity_type }}</p>
+                            <p style="margin: 0.3rem 0;"><strong>Dirección:</strong> {{ reservation.user.entity.address }}</p>
+                            <p style="margin: 0.3rem 0;"><strong>Teléfono:</strong> {{ reservation.user.entity.phone }}</p>
+                            <p style="margin: 0.3rem 0;"><strong>Email:</strong> {{ reservation.user.entity.email }}</p>
+                            {% if reservation.user.entity.contact_person %}
+                                <p style="margin: 0.3rem 0;"><strong>Contacto:</strong> {{ reservation.user.entity.contact_person }}</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                    <h4>Libros Reservados:</h4>
+                    {% for item in reservation.items %}
+                        <div style="background: #f9f9f9; padding: 1.2rem; margin-bottom: 1rem; border-radius: 5px; border-left: 4px solid #007bff;">
+                            <h5 style="margin-top: 0; color: #0056b3;">{{ item.book.title }}</h5>
+                            <p style="color: #666; margin: 0.3rem 0;"><strong>Autor:</strong> {{ item.book.author }} | <strong>Año:</strong> {{ item.book.publication_date }} | <strong>Cantidad:</strong> {{ item.quantity }}</p>
+                            <p style="color: #0066cc; margin: 0.5rem 0; padding: 0.5rem; background: #e7f3ff; border-radius: 3px;"><strong>ISBN Verificado:</strong> {{ item.isbn_provided or item.book.isbn }}</p>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                                <div>
+                                    <p style="margin: 0.3rem 0;"><strong>Propósito de Uso:</strong></p>
+                                    <p style="margin: 0.5rem 0; padding: 0.5rem; background: white; border-radius: 3px;">
+                                        {% if item.intended_use == 'estudio' %}Estudio para examen
+                                        {% elif item.intended_use == 'lectura_obligatoria' %}Lectura obligatoria
+                                        {% elif item.intended_use == 'referencia' %}Referencia/Investigación
+                                        {% elif item.intended_use == 'lectura_libre' %}Lectura libre
+                                        {% elif item.intended_use == 'proyecto' %}Proyecto específico
+                                        {% else %}{{ item.intended_use }}{% endif %}
+                                    </p>
+                                </div>
+                                
+                                <div>
+                                    <p style="margin: 0.3rem 0;"><strong>Tiempo de Uso:</strong></p>
+                                    <p style="margin: 0.5rem 0; padding: 0.5rem; background: white; border-radius: 3px;">
+                                        {% if item.expected_usage_time == '1_semana' %}1 semana
+                                        {% elif item.expected_usage_time == '2_semanas' %}2 semanas
+                                        {% elif item.expected_usage_time == '1_mes' %}1 mes
+                                        {% elif item.expected_usage_time == '2_meses' %}2 meses
+                                        {% elif item.expected_usage_time == 'trimestre' %}Trimestre completo
+                                        {% else %}{{ item.expected_usage_time }}{% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 1rem;">
+                                <p style="margin: 0.3rem 0;"><strong>Justificación/Razón de Uso:</strong></p>
+                                <p style="margin: 0.5rem 0; padding: 0.8rem; background: white; border-radius: 3px; border-left: 3px solid #28a745; font-style: italic;">
+                                    {{ item.reason_for_use }}
+                                </p>
+                            </div>
+                            
+                            {% if item.specific_chapters %}
+                                <div style="margin-top: 1rem;">
+                                    <p style="margin: 0.3rem 0;"><strong>Capítulos/Secciones Específicas:</strong></p>
+                                    <p style="margin: 0.5rem 0; padding: 0.8rem; background: white; border-radius: 3px;">
+                                        {{ item.specific_chapters }}
+                                    </p>
+                                </div>
+                            {% endif %}
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                                <div>
+                                    <p style="margin: 0.3rem 0;"><strong>Grado/Curso Estudiante:</strong> {{ item.student_grade }}</p>
+                                    <p style="margin: 0.3rem 0;"><strong>Profesor Responsable:</strong> {{ item.teacher_name }}</p>
+                                </div>
+                                <div>
+                                    <p style="margin: 0.3rem 0;"><strong>Email Profesor:</strong> <a href="mailto:{{ item.teacher_email }}" style="color: #007bff;">{{ item.teacher_email }}</a></p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                {% if reservation.notes %}
+                    <div style="margin-top: 1rem; padding: 0.8rem; background: #fffbea; border-left: 4px solid #ffc107; border-radius: 3px;">
+                        <strong>Notas:</strong> {{ reservation.notes }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="background: white; padding: 2rem; border-radius: 5px; text-align: center;">
+        <p style="font-size: 1.2rem;">No hay reservas aún</p>
+    </div>
+{% endif %}
+{% endblock %}

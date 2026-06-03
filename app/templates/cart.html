@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}Carrito de Reservas - Formulario Detallado{% endblock %}
+
+{% block content %}
+<h1>Solicitud de Reserva de Libros</h1>
+<p style="color: #666; font-size: 0.95rem;">Por favor completa toda la información para cada libro que deseas reservar</p>
+
+{% if books %}
+    <form method="POST" action="{{ url_for('main.create_reservation') }}">
+        
+        <!-- SECCIÓN 1: INFORMACIÓN DEL USUARIO -->
+        <div style="background: #f0f8ff; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem; border-left: 5px solid #007bff;">
+            <h2 style="margin-top: 0; color: #0056b3;">1. Información del Solicitante</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Nombre Completo: <span style="color: red;">*</span></label>
+                    <input type="text" value="{{ current_user.full_name }}" disabled style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9;">
+                </div>
+                
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Email: <span style="color: red;">*</span></label>
+                    <input type="email" value="{{ current_user.email }}" disabled style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px; background: #f9f9f9;">
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Teléfono: <span style="color: red;">*</span></label>
+                    <input type="tel" name="phone" value="{{ current_user.phone or '' }}" required minlength="7" placeholder="Ej: 555-123456 (mín. 7 dígitos)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Grado/Curso: <span style="color: red;">*</span></label>
+                    <input type="text" name="student_grade" required minlength="3" placeholder="Ej: 2º Bachillerato, 4º ESO (mín. 3 caracteres)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Dirección: <span style="color: red;">*</span></label>
+                    <input type="text" name="address" value="{{ current_user.address or '' }}" required minlength="10" placeholder="Calle, número (mín. 10 caracteres)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Código Postal: <span style="color: red;">*</span></label>
+                    <input type="text" name="postal_code" value="{{ current_user.postal_code or '' }}" required placeholder="Ej: 28001" pattern="^\d{5}$" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+            </div>
+            
+            <div style="margin-top: 1rem;">
+                <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Ciudad: <span style="color: red;">*</span></label>
+                <input type="text" name="city" value="{{ current_user.city or '' }}" required minlength="3" placeholder="Ej: Madrid (mín. 3 caracteres)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+        </div>
+        
+        <!-- SECCIÓN 2: INFORMACIÓN DE LA ENTIDAD -->
+        <div style="background: #fffbea; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem; border-left: 5px solid #ffc107;">
+            <h2 style="margin-top: 0; color: #b8860b;">2. Centro Escolar / Entidad</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Entidad/Centro: <span style="color: red;">*</span></label>
+                    <select name="entity_id" required style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                        <option value="">-- Selecciona tu centro escolar --</option>
+                        {% for entity in entities %}
+                            <option value="{{ entity.id }}" {% if current_user.entity_id == entity.id %}selected{% endif %}>
+                                {{ entity.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Profesor Responsable: <span style="color: red;">*</span></label>
+                    <input type="text" name="teacher_name" required minlength="5" placeholder="Nombre completo del profesor (mín. 5 caracteres)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+            </div>
+            
+            <div style="margin-top: 1rem;">
+                <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Email del Profesor: <span style="color: red;">*</span></label>
+                <input type="email" name="teacher_email" required placeholder="profesor@escuela.edu (ej: juan.lopez@iesjosemaria.es)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+        </div>
+        
+        <!-- SECCIÓN 3: LIBROS SOLICITADOS -->
+        <div style="background: #f0f9f0; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem; border-left: 5px solid #28a745;">
+            <h2 style="margin-top: 0; color: #1e7e34;">3. Detalles de los Libros Solicitados</h2>
+            
+            {% for book in books %}
+                <div style="background: white; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 5px; border: 2px solid #ddd;">
+                    <h3 style="margin-top: 0; color: #333;">Libro {{ loop.index }}: {{ book.title }}</h3>
+                    <p style="color: #666; margin-bottom: 1rem;"><strong>Autor:</strong> {{ book.author }} | <strong>ISBN:</strong> {{ book.isbn }} | <strong>Año:</strong> {{ book.publication_date or 'N/A' }}</p>
+                    
+                    <!-- Campo ISBN para verificación -->
+                    <div style="background: #e7f3ff; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; border-left: 4px solid #0066cc;">
+                        <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">ISBN del Libro (Confirmación): <span style="color: red;">*</span></label>
+                        <input type="text" name="isbn_{{ book.id }}" value="{{ book.isbn }}" placeholder="Ej: 978-8401047827" required pattern="^[0-9-]{10,17}$" style="width: 100%; padding: 0.7rem; border: 1px solid #0066cc; border-radius: 5px; background: #f9f9f9;" title="Por favor introduce el ISBN completo del libro (con o sin guiones)">
+                        <small style="color: #0066cc; display: block; margin-top: 0.3rem;">⚠️ Verifica que el ISBN coincida con el libro que deseas reservar. Este campo es obligatorio para procesar tu solicitud.</small>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Propósito de Uso: <span style="color: red;">*</span></label>
+                            <select name="intended_use_{{ book.id }}" required style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="">-- Selecciona --</option>
+                                <option value="estudio">Estudio para examen</option>
+                                <option value="lectura_obligatoria">Lectura obligatoria</option>
+                                <option value="referencia">Referencia/Investigación</option>
+                                <option value="lectura_libre">Lectura libre</option>
+                                <option value="proyecto">Proyecto específico</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Tiempo de Uso: <span style="color: red;">*</span></label>
+                            <select name="expected_usage_time_{{ book.id }}" required style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="">-- Selecciona --</option>
+                                <option value="1_semana">1 semana</option>
+                                <option value="2_semanas">2 semanas</option>
+                                <option value="1_mes">1 mes</option>
+                                <option value="2_meses">2 meses</option>
+                                <option value="trimestre">Trimestre completo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Justificación/Razón de Uso: <span style="color: red;">*</span></label>
+                        <textarea name="reason_{{ book.id }}" required rows="3" minlength="20" placeholder="Explica por qué necesitas este libro y cómo lo utilizarás" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px; font-family: Arial;" onkeyup="updateCharCount(this)"></textarea>
+                        <div style="display: flex; justify-content: space-between; margin-top: 0.3rem;">
+                            <small style="color: #666;">Mínimo 20 caracteres</small>
+                            <small style="color: #999;" id="char_count_{{ book.id }}">0/20</small>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Capítulos/Secciones Específicas:</label>
+                        <textarea name="chapters_{{ book.id }}" rows="2" placeholder="Ej: Capítulos 5-8, páginas 100-150 (opcional)" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px; font-family: Arial;"></textarea>
+                        <small style="color: #999;">Campo opcional</small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- SECCIÓN 4: OBSERVACIONES FINALES -->
+        <div style="background: #f5f5f5; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem;">
+            <h2 style="margin-top: 0;">4. Observaciones Adicionales</h2>
+            
+            <label style="display: block; font-weight: bold; margin-bottom: 0.3rem;">Notas o Comentarios:</label>
+            <textarea name="notes" rows="3" placeholder="Información adicional que consideres relevante" style="width: 100%; padding: 0.7rem; border: 1px solid #ddd; border-radius: 5px; font-family: Arial;"></textarea>
+        </div>
+        
+        <!-- SECCIÓN 5: CONFIRMACIÓN -->
+        <div style="background: #fff3cd; padding: 1.5rem; border-radius: 5px; margin-bottom: 2rem; border: 2px solid #ffc107;">
+            <label style="display: flex; align-items: start; cursor: pointer;">
+                <input type="checkbox" name="terms_agreed" required style="margin-right: 0.5rem; margin-top: 0.3rem;">
+                <span>Confirmo que toda la información proporcionada es correcta y veraz, y que los libros serán utilizados únicamente para los fines indicados. <span style="color: red;">*</span></span>
+            </label>
+        </div>
+        
+        <!-- BOTONES -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+            <a href="{{ url_for('main.books') }}" style="padding: 0.8rem 2rem; background: #6c757d; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; font-weight: bold;">
+                ← Volver al Catálogo
+            </a>
+            <a href="{{ url_for('main.clear_cart') }}" style="padding: 0.8rem 2rem; background: #dc3545; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; font-weight: bold;">
+                Limpiar Carrito
+            </a>
+            <button type="submit" style="padding: 0.8rem 2rem; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-left: auto;">
+                ✓ Enviar Solicitud de Reserva
+            </button>
+        </div>
+    </form>
+
+{% else %}
+    <div style="background: white; padding: 2rem; border-radius: 5px; text-align: center;">
+        <p style="font-size: 1.2rem; margin-bottom: 1rem;">Tu carrito está vacío</p>
+        <a href="{{ url_for('main.books') }}" style="padding: 0.7rem 1rem; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">
+            ← Ir al Catálogo
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+<script>
+function updateCharCount(textarea) {
+    const bookId = textarea.name.replace('reason_', '');
+    const countElement = document.getElementById('char_count_' + bookId);
+    const count = textarea.value.length;
+    countElement.textContent = count + '/20';
+    
+    if (count >= 20) {
+        countElement.style.color = '#28a745';
+    } else {
+        countElement.style.color = '#d9534f';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Validar formulario antes de enviar
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Validar teléfono
+            const phoneInput = form.querySelector('input[name="phone"]');
+            if (phoneInput && phoneInput.value.length < 7) {
+                e.preventDefault();
+                alert('El teléfono debe tener al menos 7 dígitos');
+                phoneInput.focus();
+                return false;
+            }
+            
+            // Validar dirección
+            const addressInput = form.querySelector('input[name="address"]');
+            if (addressInput && addressInput.value.length < 10) {
+                e.preventDefault();
+                alert('La dirección debe tener al menos 10 caracteres');
+                addressInput.focus();
+                return false;
+            }
+            
+            // Validar ciudad
+            const cityInput = form.querySelector('input[name="city"]');
+            if (cityInput && cityInput.value.length < 3) {
+                e.preventDefault();
+                alert('La ciudad debe tener al menos 3 caracteres');
+                cityInput.focus();
+                return false;
+            }
+            
+            // Validar código postal (5 dígitos)
+            const postalCodeInput = form.querySelector('input[name="postal_code"]');
+            if (postalCodeInput && postalCodeInput.value) {
+                if (!/^\d{5}$/.test(postalCodeInput.value)) {
+                    e.preventDefault();
+                    alert('El código postal debe contener exactamente 5 dígitos');
+                    postalCodeInput.focus();
+                    return false;
+                }
+            }
+            
+            // Validar email del profesor
+            const teacherEmailInput = form.querySelector('input[name="teacher_email"]');
+            if (teacherEmailInput) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(teacherEmailInput.value)) {
+                    e.preventDefault();
+                    alert('El email del profesor no es válido');
+                    teacherEmailInput.focus();
+                    return false;
+                }
+            }
+            
+            // Validar nombre del profesor
+            const teacherNameInput = form.querySelector('input[name="teacher_name"]');
+            if (teacherNameInput && teacherNameInput.value.length < 5) {
+                e.preventDefault();
+                alert('El nombre del profesor debe tener al menos 5 caracteres');
+                teacherNameInput.focus();
+                return false;
+            }
+            
+            // Validar grado/curso
+            const studentGradeInput = form.querySelector('input[name="student_grade"]');
+            if (studentGradeInput && studentGradeInput.value.length < 3) {
+                e.preventDefault();
+                alert('El grado/curso debe tener al menos 3 caracteres');
+                studentGradeInput.focus();
+                return false;
+            }
+            
+            // Validar campos por libro
+            const textareas = form.querySelectorAll('textarea[name^="reason_"]');
+            for (let textarea of textareas) {
+                if (textarea.value.length < 20) {
+                    e.preventDefault();
+                    const bookId = textarea.name.replace('reason_', '');
+                    alert('La justificación de cada libro debe tener al menos 20 caracteres');
+                    textarea.focus();
+                    return false;
+                }
+            }
+            
+            // Validar términos
+            const termsCheckbox = form.querySelector('input[name="terms_agreed"]');
+            if (!termsCheckbox.checked) {
+                e.preventDefault();
+                alert('Debes aceptar los términos para continuar');
+                termsCheckbox.focus();
+                return false;
+            }
+        });
+    }
+});
+</script>
