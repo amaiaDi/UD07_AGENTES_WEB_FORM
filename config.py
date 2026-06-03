@@ -32,3 +32,6 @@ class ProductionConfig(Config):
     """Configuración de producción"""
     DEBUG = False
     TESTING = False
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'cambia-esta-clave-en-produccion'
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or 'sqlite:////app/instance/biblioteca.db'
+    SESSION_COOKIE_SECURE = True
